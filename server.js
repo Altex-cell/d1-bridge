@@ -3,6 +3,7 @@ const app = express();
 app.use(express.json());
 
 let lastCommand = { cmd: null, value: null, from: null, time: null };
+let lampStates = { LAMP_A: null, LAMP_B: null };
 
 app.post('/command', (req, res) => {
   const { cmd, value, from } = req.body;
@@ -14,6 +15,17 @@ app.post('/command', (req, res) => {
 
 app.get('/command', (req, res) => {
   res.json(lastCommand);
+});
+
+app.post('/sync', (req, res) => {
+  const { lamp, on, hue, from } = req.body;
+  if (!lamp) return res.status(400).json({ error: 'no lamp' });
+  lampStates[lamp] = { on, hue, from, time: new Date().toISOString() };
+  res.json({ ok: true, states: lampStates });
+});
+
+app.get('/sync', (req, res) => {
+  res.json(lampStates);
 });
 
 app.get('/', (req, res) => {
